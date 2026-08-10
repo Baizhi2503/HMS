@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Lab Reports | CareBridge HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="text-secondary small">Diagnostics workflow</div>
+        <h1 class="h2 fw-bold mb-0">Lab Reports</h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="{% if role == 'Patient' %}col-12{% else %}col-xl-8{% endif %}">
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Report Queue</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Test</th>
+                        <th>Patient</th>
+                        <th>Collected</th>
+                        <th>Status</th>
+                        {% if role != 'Patient' %}<th class="text-end">Action</th>{% endif %}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for report in reports %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ report.test_name }}</div>
+                                <div class="text-secondary small">{{ report.result_summary|default:"Awaiting result summary" }}</div>
+                            </td>
+                            <td>{{ report.patient.full_name }}</td>
+                            <td>{{ report.sample_collected_on|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="badge-soft {% if report.priority %}bg-danger-subtle text-danger{% else %}bg-warning-subtle text-warning{% endif %}">
+                                    {{ report.status }}
+                                </span>
+                            </td>
+                            {% if role != 'Patient' %}
+                            <td class="text-end">
+                                <a href="{% url 'lab_report_edit' report.pk %}" class="btn btn-sm btn-outline-primary" title="Edit lab report">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% if role == 'Admin' %}
+                                <form class="d-inline" method="post" action="{% url 'lab_report_delete' report.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete lab report"><i class="bi bi-trash"></i></button>
+                                </form>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5"><div class="empty-state text-center">No lab reports created.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    {% if role != 'Patient' %}
+    <div class="col-xl-4">
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Create Report</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-clipboard-plus me-1"></i>Save Report</button>
+            </form>
+        </section>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

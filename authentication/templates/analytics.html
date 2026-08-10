@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics | CareBridge HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="text-secondary small">Management reports</div>
+        <h1 class="h2 fw-bold mb-0">Analytics</h1>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric">
+            <div class="text-secondary small">Patients Managed</div>
+            <div class="h3 fw-bold">{{ patient_total }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric">
+            <div class="text-secondary small">Revenue Collected</div>
+            <div class="h3 fw-bold text-success">Rs. {{ revenue }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric">
+            <div class="text-secondary small">Outstanding Balance</div>
+            <div class="h3 fw-bold text-danger">Rs. {{ outstanding }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <section class="panel p-4 h-100">
+            <h2 class="section-title mb-3">Appointment Status</h2>
+            {% for item in appointment_statuses %}
+                <div class="d-flex justify-content-between border-bottom py-3">
+                    <span class="fw-semibold">{{ item.status }}</span>
+                    <span class="badge bg-light text-dark border">{{ item.total }}</span>
+                </div>
+            {% empty %}
+                <div class="empty-state text-center">No appointment data.</div>
+            {% endfor %}
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="panel p-4 h-100">
+            <h2 class="section-title mb-3">Admission Status</h2>
+            {% for item in admission_statuses %}
+                <div class="d-flex justify-content-between border-bottom py-3">
+                    <span class="fw-semibold">{{ item.status }}</span>
+                    <span class="badge bg-light text-dark border">{{ item.total }}</span>
+                </div>
+            {% empty %}
+                <div class="empty-state text-center">No admission data.</div>
+            {% endfor %}
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="panel p-4 h-100">
+            <h2 class="section-title mb-3">Inventory Categories</h2>
+            {% for item in inventory_categories %}
+                <div class="d-flex justify-content-between border-bottom py-3">
+                    <div>
+                        <div class="fw-semibold">{{ item.category }}</div>
+                        <div class="text-secondary small">{{ item.total }} item types</div>
+                    </div>
+                    <span class="badge bg-info-subtle text-info">{{ item.stock }} units</span>
+                </div>
+            {% empty %}
+                <div class="empty-state text-center">No inventory data.</div>
+            {% endfor %}
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="panel p-4 h-100">
+            <h2 class="section-title mb-3">Doctor Workload</h2>
+            {% for doctor in doctor_load %}
+                <div class="d-flex justify-content-between border-bottom py-3">
+                    <div>
+                        <div class="fw-semibold">{{ doctor }}</div>
+                        <div class="text-secondary small">{{ doctor.specialization }}</div>
+                    </div>
+                    <span class="badge bg-primary-subtle text-primary">{{ doctor.appointment_total }} appointments</span>
+                </div>
+            {% empty %}
+                <div class="empty-state text-center">No doctor data.</div>
+            {% endfor %}
+        </section>
+    </div>
+</div>
+{% endblock %}

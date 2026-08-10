@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Management | Admin Console{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <div class="text-secondary small">Admin Control Panel</div>
+        <h1 class="h2 fw-bold mb-0">Staff & Clinical Workforce</h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <section class="panel p-4 mb-4">
+            <h2 class="section-title mb-3"><i class="bi bi-stethoscope me-2 text-primary"></i>Medical Doctors</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Specialization</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for doc in doctors %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ doc.name }}</div>
+                                <div class="text-secondary small">{{ doc.email|default:"No email" }}</div>
+                            </td>
+                            <td>{{ doc.specialization }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ doc.department|default:"Unassigned" }}</span></td>
+                            <td>
+                                {% if doc.is_available %}
+                                    <span class="badge-soft bg-success-subtle text-success">Active / Available</span>
+                                {% else %}
+                                    <span class="badge-soft bg-secondary-subtle text-secondary">Off Duty</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'doctor_edit' doc.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <form class="d-inline" method="post" action="{% url 'doctor_delete' doc.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5"><div class="empty-state text-center">No doctors onboarded yet.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel p-4">
+            <h2 class="section-title mb-3"><i class="bi bi-flask me-2 text-warning"></i>Lab Technicians & Pathologists</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Role / Specialization</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for tech in lab_techs %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ tech.name }}</div>
+                                <div class="text-secondary small">{{ tech.email|default:"No email" }}</div>
+                            </td>
+                            <td>{{ tech.specialization }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ tech.department|default:"Pathology" }}</span></td>
+                            <td><span class="badge-soft bg-info-subtle text-info">Diagnostic Staff</span></td>
+                            <td class="text-end">
+                                <a href="{% url 'doctor_edit' tech.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <form class="d-inline" method="post" action="{% url 'doctor_delete' tech.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5"><div class="empty-state text-center">No lab technicians registered.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-xl-4">
+        <section class="panel p-4 mb-4">
+            <h2 class="section-title mb-3">Onboard Staff</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_staff">
+                
+                <div class="mb-3">
+                    <label class="form-label small text-secondary">Login Username (Optional)</label>
+                    <input type="text" name="username" class="form-control" placeholder="e.g. doc_aarav">
+                </div>
+
+                {{ doctor_form.as_p }}
+                <button class="btn btn-primary w-100" type="submit">
+                    <i class="bi bi-person-plus me-1"></i>Save Staff Profile
+                </button>
+            </form>
+        </section>
+
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Add Department</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_dept">
+                {{ department_form.as_p }}
+                <button class="btn btn-outline-primary w-100" type="submit">
+                    <i class="bi bi-building-add me-1"></i>Save Department
+                </button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

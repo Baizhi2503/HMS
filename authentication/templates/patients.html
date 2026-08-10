@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Patients | CareBridge HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="text-secondary small">Electronic medical records</div>
+        <h1 class="h2 fw-bold mb-0">Patients</h1>
+    </div>
+    {% if user.userprofile.role != 'Patient' %}
+        <a href="{% url 'patient_new' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add Patient</a>
+    {% endif %}
+</div>
+
+<section class="panel p-4">
+    {% if user.userprofile.role != 'Patient' %}
+    <form class="row g-2 align-items-center mb-4" method="get">
+        <div class="col-md-10">
+            <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search by name, ID, phone, or diagnosis">
+        </div>
+        <div class="col-md-2 d-grid">
+            <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search me-1"></i>Search</button>
+        </div>
+    </form>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Contact</th>
+                <th>Blood</th>
+                <th>Diagnosis</th>
+                <th class="text-end">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for patient in patients %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ patient.full_name }}</div>
+                        <div class="text-secondary small">{{ patient.patient_id }} · {{ patient.age }} yrs · {{ patient.gender }}</div>
+                    </td>
+                    <td>
+                        <div>{{ patient.phone }}</div>
+                        <div class="text-secondary small">{{ patient.email|default:"No email" }}</div>
+                    </td>
+                    <td><span class="badge bg-success-subtle text-success">{{ patient.blood_group }}</span></td>
+                    <td>{{ patient.diagnosis|default:"General consultation" }}</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" href="{{ patient.get_absolute_url }}" title="Open record">
+                            <i class="bi bi-folder2-open"></i>
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5"><div class="empty-state text-center">No patient records match this view.</div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

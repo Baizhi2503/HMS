@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Prescriptions | CareBridge HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="text-secondary small">Clinical orders</div>
+        <h1 class="h2 fw-bold mb-0">Prescriptions</h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="{% if role == 'Patient' %}col-12{% else %}col-xl-8{% endif %}">
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Issued Prescriptions</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Medication</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Issued</th>
+                        {% if role != 'Patient' %}<th class="text-end">Action</th>{% endif %}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for prescription in prescriptions %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ prescription.medication }}</div>
+                                <div class="text-secondary small">{{ prescription.dosage }} · {{ prescription.frequency }} · {{ prescription.duration }}</div>
+                            </td>
+                            <td>{{ prescription.patient.full_name }}</td>
+                            <td>{{ prescription.doctor|default:"-" }}</td>
+                            <td>{{ prescription.issued_on|date:"M d, Y" }}</td>
+                            {% if role != 'Patient' %}
+                            <td class="text-end">
+                                <a href="{% url 'prescription_edit' prescription.pk %}" class="btn btn-sm btn-outline-primary" title="Edit prescription"><i class="bi bi-pencil"></i></a>
+                                {% if role == 'Admin' %}
+                                <form class="d-inline" method="post" action="{% url 'prescription_delete' prescription.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete prescription"><i class="bi bi-trash"></i></button>
+                                </form>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5"><div class="empty-state text-center">No prescriptions issued.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    {% if role != 'Patient' %}
+    <div class="col-xl-4">
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Issue Prescription</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-capsule me-1"></i>Issue</button>
+            </form>
+        </section>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

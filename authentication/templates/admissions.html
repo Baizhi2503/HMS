@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Admissions | CareBridge HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="text-secondary small">Inpatient care</div>
+        <h1 class="h2 fw-bold mb-0">Admissions & Bed Board</h1>
+    </div>
+    <div class="badge-soft bg-info-subtle text-info">{{ occupied_beds }}/{{ beds|length }} beds occupied</div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <section class="panel p-4 mb-4">
+            <h2 class="section-title mb-3">Current Admissions</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Bed</th>
+                        <th>Doctor</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for admission in admissions %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ admission.patient.full_name }}</div>
+                                <div class="text-secondary small">{{ admission.reason }}</div>
+                            </td>
+                            <td>{{ admission.bed|default:"Unassigned" }}</td>
+                            <td>{{ admission.admitting_doctor|default:"-" }}</td>
+                            <td><span class="badge-soft bg-primary-subtle text-primary">{{ admission.status }}</span></td>
+                            <td class="text-end">
+                                <a href="{% url 'admission_edit' admission.pk %}" class="btn btn-sm btn-outline-primary" title="Edit admission"><i class="bi bi-pencil"></i></a>
+                                <form class="d-inline" method="post" action="{% url 'admission_delete' admission.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete admission"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5"><div class="empty-state text-center">No admission records.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Bed Board</h2>
+            <div class="row g-3">
+                {% for bed in beds %}
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="border rounded-3 p-3 h-100">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-bold">{{ bed.bed_code }}</div>
+                                    <div class="text-secondary small">{{ bed.ward }} · {{ bed.floor }}</div>
+                                </div>
+                                {% if bed.is_occupied %}
+                                    <span class="badge bg-danger-subtle text-danger">Occupied</span>
+                                {% else %}
+                                    <span class="badge bg-success-subtle text-success">Open</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12"><div class="empty-state text-center">No beds configured.</div></div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-4">
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">New Admission</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-hospital me-1"></i>Save Admission</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

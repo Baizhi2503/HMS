@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Billing | CareBridge HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="text-secondary small">Billing and finance</div>
+        <h1 class="h2 fw-bold mb-0">Invoices</h1>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric">
+            <div class="text-secondary small">Total Billed</div>
+            <div class="h3 fw-bold">Rs. {{ totals.billed }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric">
+            <div class="text-secondary small">Collected</div>
+            <div class="h3 fw-bold text-success">Rs. {{ totals.paid }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric">
+            <div class="text-secondary small">Outstanding</div>
+            <div class="h3 fw-bold text-danger">Rs. {{ totals.due }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="{% if role == 'Patient' %}col-12{% else %}col-xl-8{% endif %}">
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Invoice Ledger</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                        {% if role == 'Admin' %}<th class="text-end">Action</th>{% endif %}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for invoice in invoices %}
+                        <tr>
+                            <td>{{ invoice.patient.full_name }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ invoice.description }}</div>
+                                <div class="text-secondary small">Due {{ invoice.due_date|date:"M d, Y" }}</div>
+                            </td>
+                            <td>Rs. {{ invoice.amount }}</td>
+                            <td>Rs. {{ invoice.balance }}</td>
+                            <td><span class="badge-soft bg-info-subtle text-info">{{ invoice.status }}</span></td>
+                            {% if role == 'Admin' %}
+                            <td class="text-end">
+                                <a href="{% url 'invoice_edit' invoice.pk %}" class="btn btn-sm btn-outline-primary" title="Edit invoice">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form class="d-inline" method="post" action="{% url 'invoice_delete' invoice.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete invoice"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-state text-center">No invoices created.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    {% if role == 'Admin' %}
+    <div class="col-xl-4">
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">New Invoice</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-receipt-cutoff me-1"></i>Save Invoice</button>
+            </form>
+        </section>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

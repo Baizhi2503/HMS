@@ -1,0 +1,69 @@
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="metric d-flex align-items-center gap-3">
+            <div class="metric-icon bg-primary bg-opacity-10 text-primary fs-5"><i class="bi bi-calendar-check"></i></div>
+            <div>
+                <div class="text-secondary small">Assigned Consultations</div>
+                <div class="fs-4 fw-bold">{{ appointments.count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="metric d-flex align-items-center gap-3">
+            <div class="metric-icon bg-warning bg-opacity-10 text-warning fs-5"><i class="bi bi-hospital"></i></div>
+            <div>
+                <div class="text-secondary small">Active Inpatients</div>
+                <div class="fs-4 fw-bold">{{ active_admissions.count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="panel p-3">
+            <h6 class="fw-bold mb-3"><i class="bi bi-clock-history me-2 text-primary"></i>My Scheduled Consultations</h6>
+            {% if appointments %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr><th>Patient</th><th>Symptoms</th><th>Time</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for app in appointments %}
+                                <tr>
+                                    <td class="fw-semibold">{{ app.patient.full_name }}</td>
+                                    <td class="small">{{ app.symptoms }}</td>
+                                    <td class="small">{{ app.scheduled_for|date:"M d, H:i" }}</td>
+                                    <td><span class="badge badge-soft bg-primary text-white">{{ app.status }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state text-center">No consultations assigned for today.</div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="panel p-3">
+            <h6 class="fw-bold mb-3"><i class="bi bi-bed me-2 text-warning"></i>Active Inpatients</h6>
+            {% if active_admissions %}
+                <ul class="list-group list-group-flush">
+                    {% for adm in active_admissions %}
+                        <li class="list-group-item px-0 py-2 border-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold">{{ adm.patient.full_name }}</div>
+                                <div class="text-secondary small">Bed: {{ adm.bed.bed_code }}</div>
+                            </div>
+                            <span class="badge bg-warning text-dark">{{ adm.status }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="empty-state text-center">No active inpatients.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>

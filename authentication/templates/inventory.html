@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Inventory | CareBridge HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="text-secondary small">Pharmacy and supplies</div>
+        <h1 class="h2 fw-bold mb-0">Inventory</h1>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="metric">
+            <div class="text-secondary small">Total Units</div>
+            <div class="h3 fw-bold">{{ total_stock }}</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="metric">
+            <div class="text-secondary small">Low Stock Alerts</div>
+            <div class="h3 fw-bold text-danger">{{ low_stock_count }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="{% if user.userprofile.role != 'Admin' %}col-12{% else %}col-xl-8{% endif %}">
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Stock Ledger</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Supplier</th>
+                        <th>Status</th>
+                        {% if user.userprofile.role == 'Admin' %}<th class="text-end">Action</th>{% endif %}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ item.name }}</div>
+                                <div class="text-secondary small">{{ item.sku }}</div>
+                            </td>
+                            <td>{{ item.category }}</td>
+                            <td>{{ item.quantity }} / reorder {{ item.reorder_level }}</td>
+                            <td>{{ item.supplier|default:"-" }}</td>
+                            <td>
+                                {% if item.needs_reorder %}
+                                    <span class="badge-soft bg-danger-subtle text-danger">Reorder</span>
+                                {% else %}
+                                    <span class="badge-soft bg-success-subtle text-success">Healthy</span>
+                                {% endif %}
+                            </td>
+                            {% if user.userprofile.role == 'Admin' %}
+                            <td class="text-end">
+                                <a href="{% url 'inventory_edit' item.pk %}" class="btn btn-sm btn-outline-primary" title="Edit item"><i class="bi bi-pencil"></i></a>
+                                <form class="d-inline" method="post" action="{% url 'inventory_delete' item.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete item"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-state text-center">No inventory items created.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    {% if user.userprofile.role == 'Admin' %}
+    <div class="col-xl-4">
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Add Stock Item</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-box-seam me-1"></i>Save Item</button>
+            </form>
+        </section>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

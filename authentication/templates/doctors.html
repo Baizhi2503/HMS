@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Doctors | CareBridge HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <div class="text-secondary small">Clinical workforce</div>
+        <h1 class="h2 fw-bold mb-0">Doctors & Departments</h1>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="{% if user.userprofile.role != 'Admin' %}col-12{% else %}col-xl-8{% endif %}">
+        <section class="panel p-4 mb-4">
+            <h2 class="section-title mb-3">Doctors</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Specialization</th>
+                        <th>Department</th>
+                        <th>Availability</th>
+                        {% if user.userprofile.role == 'Admin' %}<th class="text-end">Action</th>{% endif %}
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for doctor in doctors %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ doctor }}</div>
+                                <div class="text-secondary small">{{ doctor.email|default:"No email" }}</div>
+                            </td>
+                            <td>{{ doctor.specialization }}</td>
+                            <td>{{ doctor.department|default:"Unassigned" }}</td>
+                            <td>
+                                {% if doctor.is_available %}
+                                    <span class="badge-soft bg-success-subtle text-success">Available</span>
+                                {% else %}
+                                    <span class="badge-soft bg-secondary-subtle text-secondary">Off duty</span>
+                                {% endif %}
+                            </td>
+                            {% if user.userprofile.role == 'Admin' %}
+                            <td class="text-end">
+                                <a href="{% url 'doctor_edit' doctor.pk %}" class="btn btn-sm btn-outline-primary" title="Edit doctor"><i class="bi bi-pencil"></i></a>
+                                <form class="d-inline" method="post" action="{% url 'doctor_delete' doctor.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete doctor"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5"><div class="empty-state text-center">No doctors registered.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Departments</h2>
+            <div class="row g-3">
+                {% for department in departments %}
+                    <div class="col-md-6">
+                        <div class="border rounded-3 p-3 h-100">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-bold">{{ department.name }}</div>
+                                    <div class="text-secondary small">{{ department.floor|default:"Campus" }} · Ext {{ department.phone_extension|default:"-" }}</div>
+                                </div>
+                                <span class="badge bg-light text-dark border">{{ department.doctor_count }} doctors</span>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12"><div class="empty-state text-center">No departments created.</div></div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    {% if user.userprofile.role == 'Admin' %}
+    <div class="col-xl-4">
+        <section class="panel p-4 mb-4">
+            <h2 class="section-title mb-3">Add Doctor</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="doctor">
+                {{ doctor_form.as_p }}
+                <button class="btn btn-primary w-100" type="submit"><i class="bi bi-person-plus me-1"></i>Save Doctor</button>
+            </form>
+        </section>
+
+        <section class="panel p-4">
+            <h2 class="section-title mb-3">Add Department</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="department">
+                {{ department_form.as_p }}
+                <button class="btn btn-outline-primary w-100" type="submit"><i class="bi bi-building-add me-1"></i>Save Department</button>
+            </form>
+        </section>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

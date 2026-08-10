@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}System Settings | Admin Control{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-0">System Control & Role Provisioning</h1>
+        <div class="text-secondary small">Manage accounts, department routing, and feature permissions</div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <section class="panel p-4 mb-4">
+            <h2 class="section-title mb-3"><i class="bi bi-people me-2 text-primary"></i>Active Hospital Personnel</h2>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Department Scope</th>
+                            <th>Permissions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for p in users %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ p.user.username }}</div>
+                                <div class="text-secondary small">{{ p.user.email|default:"No email" }}</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">{{ p.role }}</span>
+                            </td>
+                            <td>{{ p.department.name|default:"Global / All" }}</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    {% if p.can_manage_appointments %}<span class="badge bg-secondary-subtle text-dark">Queue</span>{% endif %}
+                                    {% if p.can_manage_patients %}<span class="badge bg-secondary-subtle text-dark">EMR</span>{% endif %}
+                                    {% if p.can_manage_prescriptions %}<span class="badge bg-secondary-subtle text-dark">Rx</span>{% endif %}
+                                    {% if p.can_manage_lab %}<span class="badge bg-secondary-subtle text-dark">Lab</span>{% endif %}
+                                    {% if p.can_manage_billing %}<span class="badge bg-secondary-subtle text-dark">Billing</span>{% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-xl-5">
+        <section class="panel p-4">
+            <h2 class="section-title mb-3"><i class="bi bi-person-plus me-2 text-teal"></i>Provision New Account</h2>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_user">
+                
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Password</label>
+                        {{ form.password }}
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Full Name</label>
+                    {{ form.full_name }}
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Role</label>
+                        {{ form.role }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Assigned Department</label>
+                        {{ form.department }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Specialization (If Clinical)</label>
+                    {{ form.specialization }}
+                </div>
+
+                <hr>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold d-block">Module Tab Access</label>
+                    <div class="form-check form-check-inline">{{ form.can_manage_appointments }} Appointments</div>
+                    <div class="form-check form-check-inline">{{ form.can_manage_patients }} EMR</div>
+                    <div class="form-check form-check-inline">{{ form.can_manage_prescriptions }} Prescriptions</div>
+                    <div class="form-check form-check-inline">{{ form.can_manage_lab }} Lab</div>
+                    <div class="form-check form-check-inline">{{ form.can_manage_billing }} Billing</div>
+                    <div class="form-check form-check-inline">{{ form.can_manage_inventory }} Inventory</div>
+                </div>
+
+                <button class="btn btn-primary w-100" type="submit">
+                    <i class="bi bi-shield-check me-1"></i>Provision Account
+                </button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

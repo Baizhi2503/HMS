@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Department Desk Console{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 fw-bold mb-0">{{ department.name|default:"General Reception" }} Queue</h1>
+        <div class="text-secondary small">Front desk patient scheduling and departmental queue management</div>
+    </div>
+    <a href="{% url 'appointments' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New Appointment</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="metric p-3">
+            <div class="text-secondary small">Today's Total Queue</div>
+            <div class="h2 fw-bold text-teal mb-0">{{ total_today }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric p-3">
+            <div class="text-secondary small">Checked-In / Waiting</div>
+            <div class="h2 fw-bold text-primary mb-0">{{ checked_in_count }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric p-3">
+            <div class="text-secondary small">Active Department Doctors</div>
+            <div class="h2 fw-bold text-dark mb-0">{{ doctors.count }}</div>
+        </div>
+    </div>
+</div>
+
+<section class="panel p-4">
+    <h2 class="section-title mb-3"><i class="bi bi-list-task me-2 text-primary"></i>Live Department Schedule</h2>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Scheduled Time</th>
+                    <th>Patient</th>
+                    <th>Assigned Doctor</th>
+                    <th>Symptoms / Reason</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for appt in queue_today %}
+                <tr>
+                    <td class="fw-bold">{{ appt.scheduled_for|date:"H:i" }}</td>
+                    <td>{{ appt.patient.full_name }}</td>
+                    <td>Dr. {{ appt.doctor.name }}</td>
+                    <td>{{ appt.symptoms|truncatechars:30 }}</td>
+                    <td>
+                        {% if appt.status == 'Checked In' %}
+                            <span class="badge bg-success">Checked In</span>
+                        {% elif appt.status == 'Completed' %}
+                            <span class="badge bg-secondary">Completed</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Scheduled</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'appointment_edit' appt.pk %}" class="btn btn-sm btn-outline-primary">Update Status</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6"><div class="empty-state text-center">No patients in queue for this department today.</div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

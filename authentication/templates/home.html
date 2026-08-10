@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}CareBridge HMS | Welcome{% endblock %}
+
+{% block public_content %}
+<main class="min-vh-100 d-flex align-items-center" style="background: linear-gradient(135deg, #e6f4f1 0%, #f8fafc 48%, #fff4e8 100%);">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-2 bg-white border rounded-3 mb-4">
+                    <i class="bi bi-shield-check text-success"></i>
+                    <span class="small fw-semibold text-secondary">Secure Django hospital portal</span>
+                </div>
+                <h1 class="display-5 fw-bold mb-3">CareBridge HMS</h1>
+                <p class="lead text-secondary mb-4">
+                    A complete hospital management website for patient records, appointments, lab reports, and billing workflows.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary btn-lg" href="{% url 'login' %}">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Log In
+                    </a>
+                    <a class="btn btn-outline-primary btn-lg" href="{% url 'register' %}">
+                        <i class="bi bi-person-plus me-1"></i>Create Account
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="panel p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div>
+                            <div class="text-secondary small">Live ward snapshot</div>
+                            <h2 class="h4 fw-bold mb-0">Operational Console</h2>
+                        </div>
+                        <div class="brand-mark"><i class="bi bi-activity fs-4"></i></div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="metric">
+                                <div class="metric-icon bg-success-subtle text-success mb-3"><i class="bi bi-people"></i></div>
+                                <div class="text-secondary small">Patient EMR</div>
+                                <div class="h3 fw-bold">Records</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="metric">
+                                <div class="metric-icon bg-primary-subtle text-primary mb-3"><i class="bi bi-calendar-check"></i></div>
+                                <div class="text-secondary small">Scheduling</div>
+                                <div class="h3 fw-bold">Queue</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="metric">
+                                <div class="metric-icon bg-warning-subtle text-warning mb-3"><i class="bi bi-clipboard2-pulse"></i></div>
+                                <div class="text-secondary small">Diagnostics</div>
+                                <div class="h3 fw-bold">Labs</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="metric">
+                                <div class="metric-icon bg-info-subtle text-info mb-3"><i class="bi bi-receipt"></i></div>
+                                <div class="text-secondary small">Finance</div>
+                                <div class="h3 fw-bold">Billing</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

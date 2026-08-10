@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CareBridge HMS{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="section-title mb-1">
+            {% if user.userprofile.role == 'Doctor' %}
+                Clinical Workspace
+            {% elif user.userprofile.role == 'Patient' %}
+                My Health Overview
+            {% else %}
+                Hospital Operations Deck
+            {% endif %}
+        </h2>
+        <p class="text-secondary small mb-0">Logged in as {{ user.username }} ({{ user.userprofile.role|default:"Admin" }})</p>
+    </div>
+</div>
+
+{% if user.userprofile.role == 'Patient' %}
+    {# 1. LOAD PATIENT BUILDING BLOCKS #}
+    {% include 'includes/patient_summary.html' %}
+
+{% elif user.userprofile.role == 'Doctor' %}
+    {# 2. LOAD DOCTOR BUILDING BLOCKS #}
+    {% include 'includes/doctor_workspace.html' %}
+
+{% else %}
+    {# 3. LOAD ADMIN MASTER CONTROL & METRICS #}
+    {% include 'includes/admin_metrics.html' %}
+
+{% endif %}
+
+{% endblock %}
